@@ -128,6 +128,7 @@ export function route(rawUrlPath) {
 // The switcher is one fixed script: it reads the current feature from the page's own path, lives
 // in a Shadow DOM host appended to <html> (outside <body>, so the app's re-renders cannot remove
 // it) and fills a <select> from /__designs.json. Nothing from a design is interpolated as markup.
+// The same script makes a plain left-drag on the empty canvas pan the read-only view.
 export const SWITCHER = String.raw`<script>
 (function () {
   var match = /^\/d\/([^\/]+)\//.exec(location.pathname);
@@ -165,6 +166,34 @@ export const SWITCHER = String.raw`<script>
     if (names.indexOf(current) < 0) names.unshift(current);
     fill(names);
   }).catch(function () {});
+})();
+// The offline canvas is read-only, and read-only binds a plain left-drag on the empty canvas to
+// nothing; the canvas pans on Space + drag. A left press on the background holds a synthetic Space
+// until the button is released, so a plain drag pans. Boards (iframes) and controls are left alone.
+(function () {
+  var held = false;
+  function key(type) {
+    (document.activeElement || document.body).dispatchEvent(new KeyboardEvent(type, {
+      key: ' ', code: 'Space', keyCode: 32, which: 32, bubbles: true, cancelable: true
+    }));
+  }
+  function background(target) {
+    return target instanceof Element && !target.closest(
+      'iframe,button,select,input,textarea,a,[contenteditable],[role],[data-design-switcher]');
+  }
+  window.addEventListener('pointerdown', function (event) {
+    if (event.button !== 0 || held || !background(event.target)) return;
+    held = true;
+    key('keydown');
+  }, true);
+  function release() {
+    if (!held) return;
+    held = false;
+    key('keyup');
+  }
+  window.addEventListener('pointerup', release, true);
+  window.addEventListener('pointercancel', release, true);
+  window.addEventListener('blur', release);
 })();
 </script>`;
 

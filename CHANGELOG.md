@@ -2,6 +2,10 @@
 
 Version history and decision rationale are collected here. The skill / reference / agent docs describe only the **current rules + technical rationale**; they do not narrate version evolution — consistent with this plugin's own principle that "formal docs describe the world after the decisions are made".
 
+## 1.33.1 (2026-12-17)
+
+**`/design-view` pans with a plain mouse drag.** Offline, the Design runtime has no host to save to, so it opens the canvas read-only, and read-only binds a plain left-drag on the empty canvas to nothing: the view panned only with the middle button, Space + drag or the wheel, unlike the editable canvas on claude.ai. The script `design view` injects next to the switcher now holds a synthetic Space while the left button is down on the empty canvas, so a plain drag pans. A drag that starts on a board or a control is left alone, and nothing is written.
+
 ## 1.33.0 (2026-11-14)
 
 **The board is safe to share between sessions.** A review of `scripts/board.mjs` found that concurrent writers lost data and that several guards could be bypassed.
